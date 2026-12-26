@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voyager 1 — A Mensagem que Nunca Para</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #03050a;
+      --bg-card: rgba(12, 18, 32, 0.84);
+      --border: rgba(100, 160, 255, 0.18);
+      --accent: #38bdf8;
+      --gold: #f5c451;
+      --gold-dim: rgba(245, 196, 81, 0.25);
+      --text: #e8eef7;
+      --muted: #94a3b8;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    .font-mono-tech { font-family: 'JetBrains Mono', monospace; }
+
+    /* Scrollytelling Cinematográfico (400vh + sticky 100vh) */
+    .scrolly-wrapper {
+      position: relative;
+      height: 400vh;
+    }
+    .scrolly-sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+      background: #02040a;
+    }
+    .scene-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      will-change: opacity, transform;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0b1930 0%, #02040a 75%);
+    }
+    .scene-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transform: scale(1.05);
+      will-change: transform;
+    }
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, transparent 28%, rgba(0, 0, 0, 0.72) 100%),
+        linear-gradient(180deg, rgba(0,0,0,0.4) 0%, transparent 28%, rgba(3,5,10,0.94) 100%);
+      pointer-events: none;
+    }
+    .scrolly-caption {
+      position: absolute;
+      left: 50%;
+      bottom: 12%;
+      transform: translateX(-50%);
+      text-align: center;
+      width: 90%;
+      max-width: 780px;
+      pointer-events: none;
+      text-shadow: 0 4px 28px rgba(0,0,0,0.95);
+      z-index: 5;
+    }
+    .scroll-hint {
+      animation: bounce 2s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, 8px); }
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulseDot 1.5s infinite;
+    }
+    @keyframes spinRecord { to { transform: rotate(360deg); } }
+    .golden-disc {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(circle at center, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 2px, transparent 6px),
+        conic-gradient(from 0deg, #f5c451, #fff3b0, #c88d18, #f5c451, #b4780e, #fff3b0, #f5c451);
+      box-shadow: 0 0 55px rgba(245, 196, 81, 0.28), inset 0 0 30px rgba(0,0,0,0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: spinRecord 24s linear infinite;
+    }
+    .golden-disc:hover { animation-play-state: paused; }
+    .golden-disc-center {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0b1020 35%, #d49b24 38%, #f5c451 100%);
+      border: 2px solid #78500a;
+    }
+    @keyframes alienGlow {
+      0%, 100% { filter: drop-shadow(0 0 18px rgba(245, 196, 81, 0.45)); }
+      50% { filter: drop-shadow(0 0 34px rgba(56, 189, 248, 0.55)); }
+    }
+    .alien-disc-glow { animation: alienGlow 3.6s ease-in-out infinite; }
+    .eng-hotspot { cursor: pointer; }
+    .eng-hotspot:hover circle { fill: #f5c451; }
+    .eng-btn.active {
+      border-color: var(--gold);
+      background: rgba(245, 196, 81, 0.12);
+    }
+    .tab-btn.active {
+      background: var(--gold);
+      color: #0a0f1c;
+      border-color: var(--gold);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    #lightbox { display: none; }
+    #lightbox.open { display: flex; }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de Navegação Fixa -->
+  <header class="fixed top-0 inset-x-0 z-50 h-16 bg-[#03050a]/75 backdrop-blur-xl border-b border-white/10">
+    <div class="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between">
+      <a href="#scrolly" class="flex items-center gap-2 font-extrabold tracking-widest text-sm sm:text-base text-white">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shadow-[0_0_10px_#38bdf8]"></span>
+        VOYAGER <span class="text-[#f5c451]">1</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-5 text-xs sm:text-sm text-slate-300">
+        <a href="#telemetria" class="hover:text-sky-400 transition-colors">Telemetria</a>
+        <a href="#objetivo" class="hover:text-[#f5c451] transition-colors">Objetivo</a>
+        <a href="#engenharia" class="hover:text-sky-400 transition-colors">Engenharia</a>
+        <a href="#disco-de-ouro" class="hover:text-[#f5c451] transition-colors">Disco de Ouro</a>
+        <a href="#linha-do-tempo" class="hover:text-sky-400 transition-colors">Linha do Tempo</a>
+        <a href="#galeria" class="hover:text-sky-400 transition-colors">Galeria</a>
+        <a href="#silencio" class="hover:text-rose-400 transition-colors">O Silêncio</a>
+      </nav>
+      <a href="#objetivo" class="font-mono-tech text-[11px] uppercase tracking-wider px-3 py-1.5 rounded-full border border-[#f5c451]/40 bg-[#f5c451]/10 text-[#f5c451] hover:bg-[#f5c451]/20 transition-colors">
+        Missão Eterna
+      </a>
+    </div>
+  </header>
+
+  <!-- 1. Scrollytelling Cinematográfico (400vh + sticky 100vh) -->
+  <div class="scrolly-wrapper" id="scrolly">
+    <div class="scrolly-sticky">
+
+      <!-- Cena 1: Planeta Terra -->
+      <div class="scene-layer" id="scene-0" style="opacity: 1;">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/97/The_Earth_seen_from_Apollo_17.jpg/1280px-The_Earth_seen_from_Apollo_17.jpg"
+          alt="Planeta Terra visto do espaço — The Blue Marble (NASA)"
+          referrerpolicy="no-referrer"
+          loading="eager"
+          onerror="this.style.display='none'"
+        />
+      </div>
+
+      <!-- Cena 2: Lançamento do Foguete Titan IIIE -->
+      <div class="scene-layer" id="scene-1">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/Voyager_1_Titan_IIIE_launch.jpg/1024px-Voyager_1_Titan_IIIE_launch.jpg"
+          alt="Lançamento da Voyager 1 no foguete Titan IIIE em 1977 (NASA)"
+          referrerpolicy="no-referrer"
+          loading="eager"
+          onerror="this.style.display='none'"
+        />
+      </div>
+
+      <!-- Cena 3: Voyager 1 no Espaço Profundo -->
+      <div class="scene-layer" id="scene-2">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Voyager_spacecraft_model.png/1280px-Voyager_spacecraft_model.png"
+          alt="Sonda espacial Voyager 1 no espaço profundo (NASA)"
+          referrerpolicy="no-referrer"
+          loading="eager"
+          onerror="this.style.display='none'"
+        />
+      </div>
+
+      <!-- Cena 4: O Cosmos (Nebulosa de Carina / James Webb) -->
+      <div class="scene-layer" id="scene-3">
+        <img
+          src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/76/Carina_Nebula_by_JWST.jpg/1280px-Carina_Nebula_by_JWST.jpg"
+          alt="Nebulosa de Carina registrada pelo Telescópio Espacial James Webb (NASA)"
+          referrerpolicy="no-referrer"
+          loading="eager"
+          onerror="this.style.display='none'"
+        />
+      </div>
+
+      <div class="scene-vignette"></div>
+
+      <div class="scrolly-caption">
+        <span class="font-mono-tech inline-block text-xs tracking-[0.25em] uppercase text-sky-400 bg-[#03050a]/60 border border-sky-400/30 px-3.5 py-1 rounded-full mb-3 font-semibold" id="step-tag">ETAPA 1 DE 4</span>
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-2" id="step-title">Planeta Terra</h1>
+        <p class="text-slate-200 text-base sm:text-xl" id="step-desc">Nosso lar azul, de onde a humanidade enviou uma mensagem eterna ao universo.</p>
+      </div>
+
+      <!-- Barra vertical de progresso -->
+      <div class="absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 w-1 h-40 bg-white/20 rounded-full overflow-hidden z-10">
+        <div id="progress-fill" class="w-full h-0 bg-gradient-to-b from-sky-400 to-[#f5c451] rounded-full"></div>
+      </div>
+
+      <div id="scroll-hint" class="scroll-hint absolute left-1/2 bottom-6 -translate-x-1/2 font-mono-tech text-xs tracking-[0.22em] uppercase text-white/85 pointer-events-none z-10">
+        Role para decolar ↓
+      </div>
+    </div>
+  </div>
+
+  <main class="relative z-10 bg-gradient-to-b from-[#03050a] via-[#050914] to-[#03050a]">
+
+    <!-- 2. Telemetria em Tempo Real -->
+    <section id="telemetria" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-sky-400 font-semibold block mb-2">
+          <span class="live-dot"></span>Cálculo Estimado em Tempo Real
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Onde a Voyager 1 está agora?</h2>
+        <p class="text-slate-400 text-sm sm:text-base">Estimativa matemática calculada no seu navegador desde 5 de setembro de 1977, considerando ~17 km/s no espaço interestelar.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-6 backdrop-blur">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Distância da Terra</div>
+          <div class="font-mono-tech text-2xl font-bold text-sky-400" id="t-dist">0 km</div>
+          <div class="text-xs text-slate-500 mt-1.5" id="t-au">0 UA (Unidades Astronômicas)</div>
+        </div>
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-6 backdrop-blur">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Tempo de Viagem</div>
+          <div class="font-mono-tech text-2xl font-bold text-sky-400" id="t-years">0 anos</div>
+          <div class="text-xs text-slate-500 mt-1.5" id="t-clock">0d 0h 0m 0s</div>
+        </div>
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-6 backdrop-blur">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Atraso do Sinal (Ida)</div>
+          <div class="font-mono-tech text-2xl font-bold text-sky-400" id="t-light">0h 0m 0s</div>
+          <div class="text-xs text-slate-500 mt-1.5">Viajando à velocidade da luz</div>
+        </div>
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-rose-400/30 p-6 backdrop-blur">
+          <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Status das Câmeras</div>
+          <div class="font-mono-tech text-2xl font-bold text-rose-400">OFFLINE</div>
+          <div class="text-xs text-slate-500 mt-1.5">Desligadas em 14/02/1990</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Nova Seção em Destaque: Objetivo da Missão -->
+    <section id="objetivo" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+      <div class="rounded-3xl bg-gradient-to-br from-[#1a1405]/90 via-[#0c1220]/90 to-[#061326]/90 border border-[#f5c451]/35 p-7 sm:p-12 shadow-[0_0_60px_rgba(245,196,81,0.12)]">
+        <div class="max-w-3xl mx-auto text-center mb-10">
+          <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-[#f5c451] font-semibold block mb-2">
+            Embaixadora da Humanidade
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">
+            O Objetivo da Missão: Falar com Alienígenas &amp; Mostrar o Caminho para Casa
+          </h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Além de explorar Júpiter e Saturno, a Voyager 1 foi equipada com uma missão muito maior: <strong class="text-white">conversar com possíveis civilizações extraterrestres</strong>. Caso seres inteligentes encontrem a nave vagando pelo espaço daqui a milhões de anos, ela carrega um convite de paz e um mapa estelar para <strong class="text-[#f5c451]">mostrar o caminho de volta para o planeta Terra</strong>.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-2xl bg-[#03050a]/70 border border-white/10 p-6">
+            <div class="text-2xl mb-3">👽</div>
+            <h3 class="font-bold text-[#f5c451] text-lg mb-2">Conversar com Alienígenas</h3>
+            <p class="text-slate-400 text-sm">O Disco de Ouro leva saudações em 55 idiomas, músicas, sons da natureza e imagens da vida humana para dizer quem fomos e que desejamos paz.</p>
+          </div>
+          <div class="rounded-2xl bg-[#03050a]/70 border border-white/10 p-6">
+            <div class="text-2xl mb-3">🧭</div>
+            <h3 class="font-bold text-sky-400 text-lg mb-2">Mapa de Pulsares até a Terra</h3>
+            <p class="text-slate-400 text-sm">Gravado na capa metálica, o mapa mostra a posição exata do Sol em relação a 14 pulsares da Via Láctea — funcionando como um endereço galáctico.</p>
+          </div>
+          <div class="rounded-2xl bg-[#03050a]/70 border border-white/10 p-6">
+            <div class="text-2xl mb-3">⚛️</div>
+            <h3 class="font-bold text-purple-300 text-lg mb-2">Linguagem Universal</h3>
+            <p class="text-slate-400 text-sm">As instruções usam a física do átomo de hidrogênio, permitindo que qualquer civilização avançada decodifique o áudio e as 115 imagens gravadas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Engenharia Interativa -->
+    <section id="engenharia" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-sky-400 font-semibold block mb-2">Engenharia de 1977</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Anatomia da Voyager 1</h2>
+        <p class="text-slate-400 text-sm sm:text-base">Construída com tecnologia dos anos 1970 e ainda assim capaz de se comunicar com a Terra a bilhões de quilômetros.</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 rounded-2xl bg-[#0c1220]/80 border border-sky-400/20 p-5">
+          <svg viewBox="0 0 500 320" width="100%" aria-label="Esquema interativo da Voyager 1">
+            <line x1="250" y1="150" x2="470" y2="95" stroke="#475569" stroke-width="4" />
+            <line x1="250" y1="160" x2="70" y2="235" stroke="#64748b" stroke-width="6" />
+            <line x1="250" y1="155" x2="365" y2="245" stroke="#64748b" stroke-width="5" />
+            <ellipse cx="250" cy="120" rx="95" ry="28" fill="#cbd5e1" stroke="#f8fafc" stroke-width="2" />
+            <ellipse cx="250" cy="124" rx="82" ry="20" fill="#94a3b8" />
+            <line x1="250" y1="120" x2="250" y2="62" stroke="#e2e8f0" stroke-width="3" />
+            <circle cx="250" cy="60" r="6" fill="#38bdf8" />
+            <rect x="210" y="148" width="80" height="44" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
+            <circle cx="250" cy="170" r="14" fill="#f5c451" stroke="#fef08a" stroke-width="2" />
+            <rect x="50" y="218" width="46" height="24" rx="5" fill="#475569" stroke="#f87171" stroke-width="2" />
+            <rect x="348" y="226" width="38" height="32" rx="4" fill="#334155" stroke="#38bdf8" stroke-width="2" />
+            <g class="eng-hotspot" onclick="selectPart(0)"><circle cx="250" cy="100" r="10" fill="#38bdf8" stroke="#fff" stroke-width="2" /></g>
+            <g class="eng-hotspot" onclick="selectPart(1)"><circle cx="72" cy="230" r="10" fill="#f87171" stroke="#fff" stroke-width="2" /></g>
+            <g class="eng-hotspot" onclick="selectPart(2)"><circle cx="250" cy="170" r="10" fill="#f5c451" stroke="#fff" stroke-width="2" /></g>
+            <g class="eng-hotspot" onclick="selectPart(3)"><circle cx="367" cy="242" r="10" fill="#38bdf8" stroke="#fff" stroke-width="2" /></g>
+          </svg>
+        </div>
+        <div class="lg:col-span-5 flex flex-col gap-3">
+          <button class="eng-btn active text-left rounded-xl bg-slate-900/70 border border-white/10 p-4 transition-all cursor-pointer" type="button" onclick="selectPart(0)">
+            <strong class="block text-[#f5c451] mb-1">Antena de Alto Ganho (3,7 m)</strong>
+            <span class="text-sm text-slate-400">Mantém um feixe de rádio preciso apontado para a Terra usando cerca de 23 watts.</span>
+          </button>
+          <button class="eng-btn text-left rounded-xl bg-slate-900/70 border border-white/10 p-4 transition-all cursor-pointer" type="button" onclick="selectPart(1)">
+            <strong class="block text-[#f5c451] mb-1">Geradores Nucleares (RTG)</strong>
+            <span class="text-sm text-slate-400">Três unidades de plutônio-238 convertem calor em eletricidade. A potência cai ~4 W por ano.</span>
+          </button>
+          <button class="eng-btn text-left rounded-xl bg-slate-900/70 border border-white/10 p-4 transition-all cursor-pointer" type="button" onclick="selectPart(2)">
+            <strong class="block text-[#f5c451] mb-1">Disco de Ouro (Golden Record)</strong>
+            <span class="text-sm text-slate-400">Cobre banhado a ouro com saudações em 55 idiomas, músicas e o mapa de pulsares da Terra.</span>
+          </button>
+          <button class="eng-btn text-left rounded-xl bg-slate-900/70 border border-white/10 p-4 transition-all cursor-pointer" type="button" onclick="selectPart(3)">
+            <strong class="block text-[#f5c451] mb-1">Computadores &amp; Instrumentos</strong>
+            <span class="text-sm text-slate-400">Seis computadores com ~69 KB de memória total — milhares de vezes menor que uma foto atual.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Disco de Ouro Interativo + Cena dos Alienígenas Segurando o Disco -->
+    <section id="disco-de-ouro" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-[#f5c451] font-semibold block mb-2">Mensagem para as Estrelas</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">O Disco de Ouro (Golden Record)</h2>
+        <p class="text-slate-400 text-sm sm:text-base">Uma cápsula cultural preparada por Carl Sagan para contar quem fomos a qualquer inteligência extraterrestre.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-12">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="golden-disc" aria-label="Disco de Ouro giratório">
+            <div class="golden-disc-center"></div>
+          </div>
+        </div>
+        <div class="lg:col-span-7">
+          <div class="flex flex-wrap gap-2 mb-4">
+            <button class="tab-btn active px-4 py-2 rounded-full border border-white/15 bg-slate-900/80 text-slate-300 text-xs sm:text-sm font-semibold cursor-pointer" type="button" onclick="openTab('tab-idiomas', this)">55 Idiomas</button>
+            <button class="tab-btn px-4 py-2 rounded-full border border-white/15 bg-slate-900/80 text-slate-300 text-xs sm:text-sm font-semibold cursor-pointer" type="button" onclick="openTab('tab-musicas', this)">Músicas &amp; Sons</button>
+            <button class="tab-btn px-4 py-2 rounded-full border border-white/15 bg-slate-900/80 text-slate-300 text-xs sm:text-sm font-semibold cursor-pointer" type="button" onclick="openTab('tab-mapa', this)">Mapa de Pulsares</button>
+          </div>
+
+          <div class="tab-panel active rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-6" id="tab-idiomas">
+            <p class="text-slate-200 mb-3">Saudações gravadas em 55 línguas humanas diferentes para eventuais civilizações extraterrestres:</p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
+              <li><strong class="text-[#f5c451]">Português:</strong> "Paz e felicidade a todos."</li>
+              <li><strong class="text-[#f5c451]">Mandarim:</strong> "Desejamos paz a todos vocês."</li>
+              <li><strong class="text-[#f5c451]">Árabe:</strong> "Saudações aos nossos amigos nas estrelas."</li>
+              <li><strong class="text-[#f5c451]">Sumério antigo:</strong> "Que todos fiquem bem."</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-6" id="tab-musicas">
+            <p class="text-slate-200 mb-3">São 90 minutos de música de várias culturas e sons naturais do planeta Terra:</p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
+              <li>Johnny B. Goode — Chuck Berry</li>
+              <li>5ª Sinfonia — Ludwig van Beethoven</li>
+              <li>Concertos de Brandemburgo — J. S. Bach</li>
+              <li>Trovões, chuva, risadas, passos, batimentos cardíacos e canto de baleias-jubarte.</li>
+            </ul>
+          </div>
+
+          <div class="tab-panel rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-6" id="tab-mapa">
+            <p class="text-slate-200 mb-3">A capa metálica traz um diagrama universal independente de qualquer idioma:</p>
+            <ul class="list-disc pl-5 space-y-1.5 text-sm text-slate-300">
+              <li><strong class="text-sky-400">14 Pulsares:</strong> Apontam a localização exata do Sol na Via Láctea.</li>
+              <li><strong class="text-sky-400">Átomo de Hidrogênio:</strong> Define tempo e frequência para decodificar áudio e 115 imagens.</li>
+              <li><strong class="text-sky-400">Instruções de Leitura:</strong> Mostram como girar o disco com a agulha enviada na nave.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cena Visual Cinematográfica: Alienígenas Segurando o Disco de Ouro nas Mãos -->
+      <div class="rounded-3xl bg-[#050914] border border-[#f5c451]/35 overflow-hidden shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+          <div class="lg:col-span-7 relative bg-[#02040a] p-4 sm:p-6">
+            <svg viewBox="0 0 640 360" class="w-full h-auto rounded-2xl" role="img" aria-label="Ilustração cinematográfica de mãos alienígenas segurando o Disco de Ouro da Voyager 1 no espaço">
+              <defs>
+                <radialGradient id="nebulaBg" cx="50%" cy="42%" r="68%">
+                  <stop offset="0%" stop-color="#1e293b"/>
+                  <stop offset="45%" stop-color="#0b152a"/>
+                  <stop offset="100%" stop-color="#02040a"/>
+                </radialGradient>
+                <radialGradient id="discGold" cx="35%" cy="30%" r="75%">
+                  <stop offset="0%" stop-color="#fff3b0"/>
+                  <stop offset="45%" stop-color="#f5c451"/>
+                  <stop offset="82%" stop-color="#b47812"/>
+                  <stop offset="100%" stop-color="#5c3b07"/>
+                </radialGradient>
+                <radialGradient id="discHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="rgba(245,196,81,0.55)"/>
+                  <stop offset="55%" stop-color="rgba(56,189,248,0.18)"/>
+                  <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+                </radialGradient>
+                <linearGradient id="alienSkinL" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                  <stop offset="50%" stop-color="#1e3a5f"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+                <linearGradient id="alienSkinR" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.7"/>
+                  <stop offset="50%" stop-color="#1e3a5f"/>
+                  <stop offset="100%" stop-color="#0f172a"/>
+                </linearGradient>
+              </defs>
+
+              <!-- Fundo Cósmico -->
+              <rect width="640" height="360" fill="url(#nebulaBg)" />
+              <circle cx="80" cy="52" r="1.5" fill="#fff" opacity="0.8"/>
+              <circle cx="150" cy="110" r="1.1" fill="#7dd3fc" opacity="0.7"/>
+              <circle cx="520" cy="60" r="1.8" fill="#fde68a" opacity="0.85"/>
+              <circle cx="580" cy="150" r="1.2" fill="#fff" opacity="0.7"/>
+              <circle cx="240" cy="36" r="1.3" fill="#fff" opacity="0.6"/>
+              <circle cx="430" cy="28" r="1.4" fill="#a78bfa" opacity="0.7"/>
+              <circle cx="110" cy="260" r="1.2" fill="#fff" opacity="0.5"/>
+              <circle cx="540" cy="280" r="1.4" fill="#7dd3fc" opacity="0.6"/>
+
+              <!-- Silhueta de dois seres alienígenas ao fundo observando o disco -->
+              <g opacity="0.45">
+                <ellipse cx="220" cy="130" rx="34" ry="44" fill="#0f213d"/>
+                <path d="M155 280 Q175 190 220 182 Q265 190 285 280 Z" fill="#0f213d"/>
+                <ellipse cx="208" cy="132" rx="9" ry="5" transform="rotate(14 208 132)" fill="#7dd3fc" opacity="0.6"/>
+                <ellipse cx="232" cy="132" rx="9" ry="5" transform="rotate(-14 232 132)" fill="#7dd3fc" opacity="0.6"/>
+
+                <ellipse cx="420" cy="136" rx="32" ry="42" fill="#0f213d"/>
+                <path d="M360 280 Q380 194 420 186 Q460 194 480 280 Z" fill="#0f213d"/>
+                <ellipse cx="408" cy="138" rx="8" ry="4.5" transform="rotate(14 408 138)" fill="#7dd3fc" opacity="0.55"/>
+                <ellipse cx="432" cy="138" rx="8" ry="4.5" transform="rotate(-14 432 138)" fill="#7dd3fc" opacity="0.55"/>
+              </g>
+
+              <!-- Halo luminoso do Disco de Ouro -->
+              <circle cx="320" cy="182" r="145" fill="url(#discHalo)" />
+
+              <!-- O Disco de Ouro nas mãos -->
+              <g class="alien-disc-glow">
+                <circle cx="320" cy="182" r="76" fill="url(#discGold)" stroke="#fff3b0" stroke-width="2" />
+                <circle cx="320" cy="182" r="64" fill="none" stroke="#5c3b07" stroke-width="1" opacity="0.45" />
+                <circle cx="320" cy="182" r="52" fill="none" stroke="#5c3b07" stroke-width="1" opacity="0.45" />
+                <circle cx="320" cy="182" r="40" fill="none" stroke="#5c3b07" stroke-width="1" opacity="0.45" />
+                <!-- Mapa de Pulsares gravado no disco -->
+                <g stroke="#3b2604" stroke-width="1.4" opacity="0.85">
+                  <line x1="296" y1="164" x2="274" y2="148"/>
+                  <line x1="296" y1="164" x2="314" y2="142"/>
+                  <line x1="296" y1="164" x2="268" y2="178"/>
+                  <line x1="296" y1="164" x2="290" y2="196"/>
+                  <circle cx="296" cy="164" r="2.6" fill="#3b2604"/>
+                </g>
+                <circle cx="320" cy="182" r="13" fill="#1c1406" stroke="#fde68a" stroke-width="1.5" />
+                <circle cx="320" cy="182" r="4" fill="#02040a" />
+              </g>
+
+              <!-- Mão Alienígena Esquerda segurando o Disco -->
+              <g>
+                <path d="M90 360 C130 295 190 250 252 214 C264 206 276 218 264 229 C244 246 218 266 196 290 L165 360 Z" fill="url(#alienSkinL)" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="1.5"/>
+                <!-- Dedos longos -->
+                <path d="M236 204 C252 190 264 196 258 210 C252 222 238 228 228 226 Z" fill="url(#alienSkinL)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1"/>
+                <path d="M248 222 C266 212 278 220 270 232 C262 242 248 244 238 240 Z" fill="url(#alienSkinL)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1"/>
+                <path d="M254 242 C272 234 282 244 274 254 C266 262 252 262 242 258 Z" fill="url(#alienSkinL)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1"/>
+              </g>
+
+              <!-- Mão Alienígena Direita segurando o Disco -->
+              <g>
+                <path d="M550 360 C510 295 450 250 388 214 C376 206 364 218 376 229 C396 246 422 266 444 290 L475 360 Z" fill="url(#alienSkinR)" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="1.5"/>
+                <!-- Dedos longos -->
+                <path d="M404 204 C388 190 376 196 382 210 C388 222 402 228 412 226 Z" fill="url(#alienSkinR)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1"/>
+                <path d="M392 222 C374 212 362 220 370 232 C378 242 392 244 402 240 Z" fill="url(#alienSkinR)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1"/>
+                <path d="M386 242 C368 234 358 244 366 254 C374 262 388 262 398 258 Z" fill="url(#alienSkinR)" stroke="#7dd3fc" stroke-opacity="0.5" stroke-width="1"/>
+              </g>
+            </svg>
+          </div>
+          <div class="lg:col-span-5 p-7 sm:p-9">
+            <span class="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-sky-400 block mb-2">Primeiro Contato</span>
+            <h3 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">
+              Quando outra civilização encontrar a mensagem
+            </h3>
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-4">
+              Esta representação imagina o momento mais poético da missão: mãos extraterrestres segurando o <strong class="text-[#f5c451]">Disco de Ouro</strong> milhões de anos no futuro, observando os símbolos gravados e seguindo o mapa de pulsares de volta até o nosso Sistema Solar.
+            </p>
+            <div class="rounded-xl bg-white/5 border border-white/10 p-4 font-mono-tech text-xs text-amber-200">
+              “Isto é um presente de um pequeno mundo distante — um símbolo de nossos sons, ciência, imagens, música, pensamentos e sentimentos.”
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Linha do Tempo Completa -->
+    <section id="linha-do-tempo" class="max-w-4xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center mb-12">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-sky-400 font-semibold block mb-2">1977 — 40.000 D.C.</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Linha do Tempo da Missão</h2>
+      </div>
+      <div class="relative pl-7 border-l-2 border-sky-400/30 space-y-6">
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-sky-400 border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-[#f5c451]">5 de setembro de 1977</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">Lançamento em Cabo Canaveral</h3>
+          <p class="text-sm text-slate-400">A Voyager 1 decola a bordo do foguete Titan IIIE rumo aos planetas gigantes.</p>
+        </article>
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-sky-400 border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-[#f5c451]">Março de 1979</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">Encontro com Júpiter</h3>
+          <p class="text-sm text-slate-400">Revelou vulcões ativos na lua Io e detalhes inéditos da Grande Mancha Vermelha.</p>
+        </article>
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-sky-400 border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-[#f5c451]">Novembro de 1980</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">Encontro com Saturno e Titã</h3>
+          <p class="text-sm text-slate-400">Analisou a atmosfera densa de Titã e a estrutura complexa dos anéis de Saturno.</p>
+        </article>
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-[#f5c451]/35 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-[#f5c451] border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-[#f5c451]">14 de fevereiro de 1990</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">O Pálido Ponto Azul &amp; Desligamento das Câmeras</h3>
+          <p class="text-sm text-slate-400">A 6 bilhões de km, registrou a Terra como um pequeno ponto azul. Logo depois, as câmeras foram desligadas para economizar energia.</p>
+        </article>
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-[#f5c451]/35 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-emerald-400 border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-emerald-400">Agosto de 2012</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">Entrada no Espaço Interestelar</h3>
+          <p class="text-sm text-slate-400">Atravessou a heliopausa e tornou-se o primeiro objeto humano a sair da bolha do Sol.</p>
+        </article>
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-rose-400/40 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-rose-400 border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-rose-400">Anos 2030 (Previsão)</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">O Silêncio Inevitável</h3>
+          <p class="text-sm text-slate-400">Os geradores nucleares ficarão sem energia suficiente para transmitir. A sonda perderá o sinal, mas seguirá vagando pelo cosmos.</p>
+        </article>
+        <article class="relative rounded-2xl bg-[#0c1220]/85 border border-purple-400/30 p-5">
+          <span class="absolute -left-[37px] top-6 w-4 h-4 rounded-full bg-purple-400 border-4 border-[#03050a]"></span>
+          <span class="font-mono-tech text-xs font-bold text-purple-300">Daqui a ~40.000 anos</span>
+          <h3 class="text-lg font-bold text-white mt-1 mb-1">Passagem perto da estrela Gliese 445</h3>
+          <p class="text-sm text-slate-400">Passará a cerca de 1,6 ano-luz dessa estrela, carregando o Disco de Ouro intacto.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Galeria de Fotos Reais da NASA -->
+    <section id="galeria" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-sky-400 font-semibold block mb-2">Fotos Reais da NASA</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">Galeria Histórica da Missão</h2>
+        <p class="text-slate-400 text-sm sm:text-base">Clique em qualquer imagem para ampliar em tela cheia.</p>
+      </div>
+
+      <div class="rounded-2xl bg-rose-500/10 border border-rose-400/35 p-5 mb-8 flex gap-3 items-start">
+        <span class="text-xl">⚠️</span>
+        <p class="text-sm text-slate-200">
+          <strong class="text-rose-300">Por que não existem fotos em tempo real hoje?</strong> A Voyager 1 teve suas câmeras desligadas permanentemente em <strong>14 de fevereiro de 1990</strong> logo após fotografar o <em>Pálido Ponto Azul</em>, para economizar energia do plutônio-238. Hoje ela envia apenas dados científicos de partículas e campos magnéticos.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 overflow-hidden cursor-pointer hover:-translate-y-1 hover:border-sky-400 transition-all" onclick="openLightbox('https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Jupiter.jpg/1024px-Jupiter.jpg', 'Júpiter e a Grande Mancha Vermelha — foto real da NASA / Voyager.')">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e2/Jupiter.jpg/800px-Jupiter.jpg" alt="Júpiter (NASA)" referrerpolicy="no-referrer" class="w-full h-52 object-cover bg-slate-950" onerror="this.src='https://placehold.co/600x400/0b152a/38bdf8?text=Jupiter+(NASA)'" />
+          <div class="p-4">
+            <div class="font-mono-tech text-[11px] uppercase text-sky-400 mb-1">Março de 1979 • NASA</div>
+            <h3 class="font-bold text-white mb-1">Júpiter &amp; Grande Mancha</h3>
+            <p class="text-xs text-slate-400">Faixas turbulentas de amônia e a tempestade gigante.</p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 overflow-hidden cursor-pointer hover:-translate-y-1 hover:border-sky-400 transition-all" onclick="openLightbox('https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Io_highest_resolution_true_color.jpg/1024px-Io_highest_resolution_true_color.jpg', 'Lua Io — vulcões ativos fora da Terra (NASA).')">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Io_highest_resolution_true_color.jpg/800px-Io_highest_resolution_true_color.jpg" alt="Lua Io (NASA)" referrerpolicy="no-referrer" class="w-full h-52 object-cover bg-slate-950" onerror="this.src='https://placehold.co/600x400/1a1405/f5c451?text=Lua+Io+(NASA)'" />
+          <div class="p-4">
+            <div class="font-mono-tech text-[11px] uppercase text-sky-400 mb-1">Março de 1979 • Descoberta</div>
+            <h3 class="font-bold text-white mb-1">Lua Io Vulcânica</h3>
+            <p class="text-xs text-slate-400">Primeiro corpo fora da Terra com vulcões ativos.</p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 overflow-hidden cursor-pointer hover:-translate-y-1 hover:border-sky-400 transition-all" onclick="openLightbox('https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/1280px-Saturn_during_Equinox.jpg', 'Saturno e seus anéis — foto real da NASA.')">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c7/Saturn_during_Equinox.jpg/800px-Saturn_during_Equinox.jpg" alt="Saturno (NASA)" referrerpolicy="no-referrer" class="w-full h-52 object-cover bg-slate-950" onerror="this.src='https://placehold.co/600x400/14120c/eab308?text=Saturno+(NASA)'" />
+          <div class="p-4">
+            <div class="font-mono-tech text-[11px] uppercase text-sky-400 mb-1">Novembro de 1980 • NASA</div>
+            <h3 class="font-bold text-white mb-1">Anéis de Saturno</h3>
+            <p class="text-xs text-slate-400">Anéis concêntricos de gelo e poeira cósmica.</p>
+          </div>
+        </div>
+        <div class="rounded-2xl bg-[#0c1220]/85 border border-sky-400/20 overflow-hidden cursor-pointer hover:-translate-y-1 hover:border-sky-400 transition-all" onclick="openLightbox('https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Pale_Blue_Dot.png/800px-Pale_Blue_Dot.png', 'O Pálido Ponto Azul — a Terra vista pela Voyager 1 a 6 bilhões de km (NASA/JPL).')">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Pale_Blue_Dot.png/600px-Pale_Blue_Dot.png" alt="Pálido Ponto Azul (NASA)" referrerpolicy="no-referrer" class="w-full h-52 object-cover bg-slate-950" onerror="this.src='https://placehold.co/600x400/030712/38bdf8?text=Palido+Ponto+Azul'" />
+          <div class="p-4">
+            <div class="font-mono-tech text-[11px] uppercase text-sky-400 mb-1">14 de fevereiro de 1990 • 6 bi km</div>
+            <h3 class="font-bold text-white mb-1">Pálido Ponto Azul</h3>
+            <p class="text-xs text-slate-400">A última foto da missão: a Terra em um raio de sol.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- O Silêncio Inevitável -->
+    <section id="silencio" class="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+      <div class="rounded-3xl bg-gradient-to-tr from-[#0c1220]/95 to-rose-950/35 border border-rose-400/35 p-7 sm:p-10">
+        <span class="font-mono-tech text-xs uppercase tracking-[0.24em] text-rose-300 font-semibold block mb-2">O Futuro da Missão</span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white mb-4">O Silêncio Inevitável &amp; A Jornada Eterna</h2>
+        <p class="text-slate-300 text-sm sm:text-base max-w-3xl mb-8">
+          Daqui a poucos anos, a bateria nuclear de plutônio-238 cairá abaixo do mínimo para manter o transmissor de rádio ligado. Quando isso acontecer, <strong class="text-white">a Terra perderá o sinal para sempre</strong>. Porém, sem atrito no espaço interestelar, a Voyager 1 continuará vagando silenciosamente pela Via Láctea por milhões ou bilhões de anos.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-xl bg-[#03050a]/70 border border-white/10 p-5">
+            <h4 class="font-bold text-[#f5c451] mb-1">Fim das Transmissões</h4>
+            <p class="text-xs sm:text-sm text-slate-400">A partir dos anos 2030, a NASA deixará de ouvir a sonda devido ao decaimento natural do plutônio-238.</p>
+          </div>
+          <div class="rounded-xl bg-[#03050a]/70 border border-white/10 p-5">
+            <h4 class="font-bold text-[#f5c451] mb-1">Velocidade Constante</h4>
+            <p class="text-xs sm:text-sm text-slate-400">Mesmo desligada, seguirá viajando a mais de 60.000 km/h em direção à constelação de Ofiúco.</p>
+          </div>
+          <div class="rounded-xl bg-[#03050a]/70 border border-white/10 p-5">
+            <h4 class="font-bold text-[#f5c451] mb-1">Cápsula do Tempo</h4>
+            <p class="text-xs sm:text-sm text-slate-400">O Disco de Ouro foi projetado para durar cerca de 1 bilhão de anos no vácuo espacial.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal / Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[9999] bg-[#02040a]/95 backdrop-blur-md items-center justify-center p-5" onclick="closeLightbox(event)">
+    <button id="lightbox-close" type="button" class="fixed top-5 right-6 w-11 h-11 rounded-full bg-white/10 border border-white/25 text-white text-2xl leading-none cursor-pointer" onclick="closeLightbox(event)">×</button>
+    <div class="max-w-4xl w-full text-center">
+      <img id="lightbox-img" src="" alt="" referrerpolicy="no-referrer" class="max-w-full max-h-[75vh] mx-auto rounded-xl border border-sky-400/25 shadow-2xl" />
+      <p id="lightbox-cap" class="text-slate-300 mt-4 text-sm sm:text-base"></p>
+    </div>
+  </div>
+
+  <footer class="border-t border-white/10 py-10 px-4 text-center text-slate-500 text-xs sm:text-sm">
+    <p><strong class="text-white">Voyager 1 — A Mensagem que Nunca Para</strong> • Imagens de domínio público: NASA / JPL / Wikimedia Commons</p>
+  </footer>
+
+  <script>
+    // ======= Telemetria em Tempo Real =======
+    const LAUNCH_DATE = new Date("1977-09-05T12:56:00Z").getTime();
+    const SPEED_KM_S = 17.0;
+    const LIGHT_KM_S = 299792.458;
+    const AU_KM = 149597870.7;
+
+    function updateTelemetry() {
+      const now = Date.now();
+      const diffSec = Math.max(0, (now - LAUNCH_DATE) / 1000);
+      const distKm = diffSec * SPEED_KM_S;
+      const distAU = distKm / AU_KM;
+      const lightSec = distKm / LIGHT_KM_S;
+
+      const years = Math.floor(diffSec / (365.25 * 86400));
+      const rem = diffSec % (365.25 * 86400);
+      const days = Math.floor(rem / 86400);
+      const hrs = Math.floor((rem % 86400) / 3600);
+      const mins = Math.floor((rem % 3600) / 60);
+      const secs = Math.floor(rem % 60);
+
+      const lh = Math.floor(lightSec / 3600);
+      const lm = Math.floor((lightSec % 3600) / 60);
+      const ls = Math.floor(lightSec % 60);
+
+      document.getElementById("t-dist").textContent = Math.floor(distKm).toLocaleString("pt-BR") + " km";
+      document.getElementById("t-au").textContent = distAU.toFixed(2).replace(".", ",") + " UA (Unidades Astronômicas)";
+      document.getElementById("t-years").textContent = years + " anos";
+      document.getElementById("t-clock").textContent = `${days}d ${hrs}h ${mins}m ${secs}s`;
+      document.getElementById("t-light").textContent = `${lh}h ${lm}m ${ls}s`;
+    }
+    updateTelemetry();
+    setInterval(updateTelemetry, 1000);
+
+    // ======= Engenharia Interativa =======
+    function selectPart(idx) {
+      document.querySelectorAll(".eng-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === idx);
+      });
+    }
+
+    // ======= Abas do Disco de Ouro =======
+    function openTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    // ======= Lightbox =======
+    function openLightbox(src, caption) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-cap").textContent = caption;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox(e) {
+      if (e.target.id === "lightbox" || e.target.id === "lightbox-close") {
+        document.getElementById("lightbox").classList.remove("open");
+      }
+    }
+
+    // ======= Scrollytelling Cinematográfico =======
+    const scrolly = document.getElementById("scrolly");
+    const scenes = [
+      document.getElementById("scene-0"),
+      document.getElementById("scene-1"),
+      document.getElementById("scene-2"),
+      document.getElementById("scene-3")
+    ];
+    const stepTag = document.getElementById("step-tag");
+    const stepTitle = document.getElementById("step-title");
+    const stepDesc = document.getElementById("step-desc");
+    const progressFill = document.getElementById("progress-fill");
+    const scrollHint = document.getElementById("scroll-hint");
+
+    const captions = [
+      { tag: "ETAPA 1 DE 4", title: "Planeta Terra", desc: "Nosso lar azul, de onde a humanidade enviou uma mensagem eterna ao universo." },
+      { tag: "ETAPA 2 DE 4", title: "Lançamento Titan IIIE", desc: "Em 5 de setembro de 1977, a Voyager 1 deixou a Terra rumo aos gigantes gasosos." },
+      { tag: "ETAPA 3 DE 4", title: "Espaço Profundo", desc: "Viajando a ~17 km/s, tornou-se o objeto humano mais distante já construído." },
+      { tag: "ETAPA 4 DE 4", title: "O Cosmos", desc: "Além da influência do Sol, seguindo em silêncio eterno pela Via Láctea." }
+    ];
+
+    let targetProgress = 0;
+    let smoothProgress = 0;
+
+    function animateScroll() {
+      const rect = scrolly.getBoundingClientRect();
+      const total = Math.max(1, scrolly.offsetHeight - window.innerHeight);
+      const scrolled = Math.min(Math.max(-rect.top, 0), total);
+      targetProgress = scrolled / total;
+      smoothProgress += (targetProgress - smoothProgress) * 0.1;
+
+      progressFill.style.height = (smoothProgress * 100) + "%";
+      scrollHint.style.opacity = smoothProgress < 0.08 ? "1" : "0";
+
+      const p = smoothProgress * 3;
+      scenes.forEach((layer, i) => {
+        const dist = Math.abs(p - i);
+        const opacity = Math.max(0, 1 - dist * 1.15);
+        layer.style.opacity = opacity.toFixed(3);
+        const img = layer.querySelector("img");
+        if (img) {
+          const scale = 1.04 + (1 - Math.min(1, dist)) * 0.1;
+          img.style.transform = `scale(${scale.toFixed(3)})`;
+        }
+      });
+
+      const idx = Math.min(3, Math.round(p));
+      if (stepTag.textContent !== captions[idx].tag) {
+        stepTag.textContent = captions[idx].tag;
+        stepTitle.textContent = captions[idx].title;
+        stepDesc.textContent = captions[idx].desc;
+      }
+
+      requestAnimationFrame(animateScroll);
+    }
+
+    window.addEventListener("load", () => {
+      requestAnimationFrame(animateScroll);
+    });
+  </script>
+</body>
+</html>
